@@ -39,23 +39,36 @@
         ::-webkit-scrollbar-track { background: #F7F3EA; }
         ::-webkit-scrollbar-thumb { background: #A5B8A8; border-radius: 3px; }
 
+        /* Transisi Cover: Zoom lembut + blur + fade */
         #cover-overlay {
-            transition: transform 0.9s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.7s ease;
+            transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease, filter 0.9s ease;
         }
         #cover-overlay.opened {
-            transform: translateY(-100%);
+            transform: scale(1.12);
             opacity: 0;
+            filter: blur(10px);
             pointer-events: none;
+        }
+
+        /* Masuknya konten utama */
+        #main-content {
+            transform: scale(0.97);
+            opacity: 0.35;
+            transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+        }
+        #main-content.entered {
+            transform: scale(1);
+            opacity: 1;
         }
 
         .reveal {
             opacity: 0;
-            transform: translateY(20px);
-            transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+            transform: translateY(24px) scale(0.99);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
         }
         .reveal.active {
             opacity: 1;
-            transform: translateY(0);
+            transform: translateY(0) scale(1);
         }
 
         .floral-bg {
@@ -68,32 +81,43 @@
             50% { transform: translateY(-6px); }
         }
         .animate-gentle-float {
-            animation: gentleFloat 4s ease-in-out infinite;
+            animation: gentleFloat 4.2s ease-in-out infinite;
+        }
+
+        @keyframes slowZoom {
+            0% { transform: scale(1.03); }
+            100% { transform: scale(1.13); }
+        }
+        .animate-slow-zoom {
+            animation: slowZoom 18s ease-in-out infinite alternate;
         }
     </style>
 </head>
 <body class="bg-cream-50 text-sage-800 font-sans antialiased overflow-x-hidden selection:bg-sage-200 selection:text-sage-800">
 
-    <!-- Canvas Animasi Kelopak Halus -->
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress" class="fixed top-0 left-0 h-[3px] w-0 bg-gradient-to-r from-gold-400 via-gold-500 to-sage-500 z-[60] transition-[width] duration-150"></div>
+
+    <!-- Canvas Kelopak -->
     <canvas id="petal-canvas" class="fixed inset-0 z-30 pointer-events-none opacity-65"></canvas>
 
-    <!-- Toast Notification -->
+    <!-- Toast -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] bg-sage-800 text-cream-50 px-5 py-3 rounded-full shadow-xl flex items-center gap-2.5 text-sm font-medium opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
         <i class="fa-solid fa-circle-check text-gold-400"></i>
         <span id="toast-message">Berhasil disalin!</span>
     </div>
 
-    <!-- Tombol Musik Melayang -->
+    <!-- Tombol Musik -->
     <button id="music-toggle" type="button" aria-label="Putar atau jeda musik"
         class="fixed bottom-5 right-5 z-40 w-12 h-12 rounded-full bg-sage-800/95 text-gold-400 border border-gold-400/50 shadow-xl flex items-center justify-center backdrop-blur-sm transition-transform active:scale-95">
         <i id="music-icon" class="fa-solid fa-music text-sm"></i>
     </button>
     <audio id="bg-music" src="./musik.mp3" loop preload="metadata"></audio>
 
-    <!-- 1. SAMPUL DEPAN (COVER / HERO) -->
+    <!-- 1. COVER -->
     <section id="cover-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-sage-800 text-cream-50 overflow-hidden">
-        <div class="absolute inset-0 bg-cover bg-center opacity-30 scale-105" style="background-image: url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=80');"></div>
-        <div class="absolute inset-0 bg-gradient-to-b from-sage-800/70 via-sage-800/60 to-sage-800/90"></div>
+        <div class="absolute inset-0 bg-cover bg-center opacity-35 animate-slow-zoom" style="background-image: url('./foto-cover.jpg'), url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=80');"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-sage-800/75 via-sage-800/60 to-sage-800/90"></div>
 
         <div class="relative z-10 w-[90%] max-w-md mx-auto text-center border border-gold-400/40 rounded-2xl p-8 sm:p-10 backdrop-blur-sm bg-sage-800/35 shadow-2xl animate-gentle-float">
             <p class="text-xs tracking-[0.3em] uppercase text-gold-400 mb-3 font-medium">The Wedding of</p>
@@ -118,8 +142,7 @@
     <!-- KONTEN UTAMA -->
     <main id="main-content" class="max-w-lg mx-auto bg-cream-50 min-h-screen shadow-2xl relative border-x border-cream-200">
 
-        <!-- Header Pembuka -->
-        <header class="relative text-center px-6 pt-16 pb-14 bg-gradient-to-b from-sage-50 to-cream-50 floral-bg">
+        <header id="opening" class="relative text-center px-6 pt-16 pb-14 bg-gradient-to-b from-sage-50 to-cream-50 floral-bg">
             <div class="reveal active">
                 <p class="text-[11px] tracking-[0.25em] uppercase text-sage-600 font-semibold mb-3">Bismillahirrahmanirrahim</p>
                 <h2 class="font-serif text-4xl font-semibold text-sage-800 mb-2">Yogi &amp; Wiwi</h2>
@@ -143,29 +166,42 @@
                 </p>
 
                 <div class="mb-8">
-                    <div class="w-36 h-36 mx-auto rounded-full p-1.5 border border-gold-400/70 mb-4 shadow-md bg-white">
-                        <img src="https://placehold.co/300x300/E5EBE6/425444?text=Wiwi" alt="Foto Mempelai Wanita" class="w-full h-full object-cover rounded-full">
+                    <div class="w-36 h-36 mx-auto rounded-full p-1.5 border border-gold-400/70 mb-4 shadow-md bg-white animate-gentle-float">
+                        <img src="./foto-wiwi.jpg" alt="Foto Siti Adawiah" onerror="this.onerror=null;this.src='https://placehold.co/300x300/E5EBE6/425444?text=Wiwi';" class="w-full h-full object-cover rounded-full">
                     </div>
                     <h3 class="font-serif text-3xl font-semibold text-sage-800">Siti Adawiah</h3>
                     <p class="text-xs text-sage-500 mt-1.5">Putri dari</p>
                     <p class="text-sm font-medium text-sage-700 mt-0.5">Bpk. M. Arnim &amp; Ibu Suliah</p>
-                    <a href="https://instagram.com" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-3 text-xs text-gold-600 hover:text-sage-700 transition-colors">
-                        <i class="fa-brands fa-instagram"></i> @sitiadawiah
-                    </a>
                 </div>
 
                 <div class="font-serif text-4xl italic text-gold-500 my-6">&amp;</div>
 
                 <div>
-                    <div class="w-36 h-36 mx-auto rounded-full p-1.5 border border-gold-400/70 mb-4 shadow-md bg-white">
-                        <img src="https://placehold.co/300x300/E5EBE6/425444?text=Yogi" alt="Foto Mempelai Pria" class="w-full h-full object-cover rounded-full">
+                    <div class="w-36 h-36 mx-auto rounded-full p-1.5 border border-gold-400/70 mb-4 shadow-md bg-white animate-gentle-float">
+                        <img src="./foto-yogi.jpg" alt="Foto Muhamad Yogi" onerror="this.onerror=null;this.src='https://placehold.co/300x300/E5EBE6/425444?text=Yogi';" class="w-full h-full object-cover rounded-full">
                     </div>
                     <h3 class="font-serif text-3xl font-semibold text-sage-800">Muhamad Yogi</h3>
                     <p class="text-xs text-sage-500 mt-1.5">Putra dari</p>
                     <p class="text-sm font-medium text-sage-700 mt-0.5">Bpk. Sukarna &amp; Ibu Mulyati</p>
-                    <a href="https://instagram.com" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-3 text-xs text-gold-600 hover:text-sage-700 transition-colors">
-                        <i class="fa-brands fa-instagram"></i> @muhamadyogi
-                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2b. GALERI FOTO (OPSIONAL, UPLOAD ./foto-1.jpg s.d ./foto-3.jpg) -->
+        <section id="gallery" class="px-6 py-12 bg-sage-50/60 reveal">
+            <div class="text-center mb-6">
+                <p class="text-xs uppercase tracking-[0.2em] text-gold-600 font-semibold mb-1">Momen</p>
+                <h2 class="font-serif text-3xl font-semibold text-sage-800">Galeri Foto</h2>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="aspect-[3/4] rounded-xl overflow-hidden border border-sage-100 bg-white shadow-sm">
+                    <img src="./foto-1.jpg" alt="Galeri 1" onerror="this.onerror=null;this.src='https://placehold.co/400x533/E5EBE6/425444?text=Foto+1';" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                </div>
+                <div class="aspect-[3/4] rounded-xl overflow-hidden border border-sage-100 bg-white shadow-sm">
+                    <img src="./foto-2.jpg" alt="Galeri 2" onerror="this.onerror=null;this.src='https://placehold.co/400x533/E5EBE6/425444?text=Foto+2';" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                </div>
+                <div class="aspect-[3/4] rounded-xl overflow-hidden border border-sage-100 bg-white shadow-sm">
+                    <img src="./foto-3.jpg" alt="Galeri 3" onerror="this.onerror=null;this.src='https://placehold.co/400x533/E5EBE6/425444?text=Foto+3';" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
                 </div>
             </div>
         </section>
@@ -330,7 +366,6 @@
             </div>
         </section>
 
-        <!-- FOOTER -->
         <footer class="px-6 py-12 text-center bg-sage-800 text-cream-100">
             <p class="text-xs text-cream-200/80 mb-3 max-w-xs mx-auto leading-relaxed">
                 Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.
@@ -357,63 +392,60 @@
             const urlParams = new URLSearchParams(window.location.search);
             const guestName = decodeGuestParam(urlParams.get('to'));
             const nameInput = document.getElementById('rsvp-name');
-
             if (guestName) {
                 document.getElementById('guest-name-display').textContent = guestName;
                 nameInput.value = guestName;
             }
 
             const cover = document.getElementById('cover-overlay');
+            const mainContent = document.getElementById('main-content');
             const btnOpen = document.getElementById('btn-open-invitation');
             const bgMusic = document.getElementById('bg-music');
             const musicBtn = document.getElementById('music-toggle');
             const musicIcon = document.getElementById('music-icon');
+            const progressBar = document.getElementById('scroll-progress');
             let isPlaying = false;
 
             function syncMusicUI() {
-                musicIcon.className = isPlaying
-                    ? 'fa-solid fa-pause text-sm animate-pulse'
-                    : 'fa-solid fa-music text-sm';
+                musicIcon.className = isPlaying ? 'fa-solid fa-pause text-sm animate-pulse' : 'fa-solid fa-music text-sm';
             }
 
             async function playMusic() {
                 try {
                     await bgMusic.play();
                     isPlaying = true;
-                } catch (e) {
-                    isPlaying = false;
-                }
+                } catch (e) { isPlaying = false; }
                 syncMusicUI();
             }
 
             musicBtn.addEventListener('click', () => {
-                if (isPlaying) {
-                    bgMusic.pause();
-                    isPlaying = false;
-                    syncMusicUI();
-                } else {
-                    playMusic();
-                }
+                if (isPlaying) { bgMusic.pause(); isPlaying = false; syncMusicUI(); }
+                else { playMusic(); }
             });
 
             function initScrollReveal() {
                 const reveals = document.querySelectorAll('.reveal');
                 const observer = new IntersectionObserver((entries) => {
-                    entries.forEach(entry => {
-                        if (entry.isIntersecting) entry.target.classList.add('active');
-                    });
+                    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
                 }, { threshold: 0.12 });
                 reveals.forEach(el => observer.observe(el));
             }
 
-            function openInvitation() {
+            function openInvitation(instant = false) {
+                if (instant) cover.style.transition = 'none';
                 cover.classList.add('opened');
+                mainContent.classList.add('entered');
                 document.body.style.overflow = '';
                 initScrollReveal();
+                if (!instant) {
+                    setTimeout(() => {
+                        document.getElementById('opening')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 160);
+                }
             }
 
             if (window.location.hash === '#open') {
-                openInvitation();
+                openInvitation(true);
                 const unlockAudioOnce = () => {
                     if (!isPlaying) playMusic();
                     document.removeEventListener('pointerdown', unlockAudioOnce);
@@ -425,18 +457,21 @@
 
             btnOpen.addEventListener('click', () => {
                 history.replaceState(null, '', window.location.pathname + window.location.search + '#open');
-                openInvitation();
+                openInvitation(false);
                 playMusic();
             });
 
-            // Hitung Mundur
+            window.addEventListener('scroll', () => {
+                const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+                const pct = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
+                progressBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+            }, { passive: true });
+
             const weddingDate = new Date('2027-01-31T08:00:00+07:00').getTime();
             function updateCountdown() {
                 const distance = weddingDate - Date.now();
                 if (distance <= 0) {
-                    ['days', 'hours', 'minutes', 'seconds'].forEach(id => {
-                        document.getElementById(id).textContent = '00';
-                    });
+                    ['days', 'hours', 'minutes', 'seconds'].forEach(id => { document.getElementById(id).textContent = '00'; });
                     document.getElementById('countdown-status').classList.remove('hidden');
                     return;
                 }
@@ -448,62 +483,44 @@
             updateCountdown();
             setInterval(updateCountdown, 1000);
 
-            // RSVP & Ucapan (localStorage)
             const STORAGE_KEY = 'wedding_wishes_yogi_wiwi';
-            const defaultWishes = [
-                {
-                    name: 'Keluarga & Sahabat',
-                    status: 'Hadir',
-                    guests: '2',
-                    message: 'Selamat menempuh hidup baru Yogi & Wiwi! Semoga menjadi keluarga yang sakinah, mawaddah, warahmah.'
-                }
-            ];
+            const defaultWishes = [{
+                name: 'Keluarga & Sahabat', status: 'Hadir', guests: '2',
+                message: 'Selamat menempuh hidup baru Yogi & Wiwi! Semoga menjadi keluarga yang sakinah, mawaddah, warahmah.'
+            }];
 
             function getWishes() {
                 try {
                     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
                     if (!Array.isArray(stored) || stored.length === 0) return defaultWishes;
                     return stored.filter(item => item && typeof item.name === 'string' && typeof item.message === 'string');
-                } catch (e) {
-                    return defaultWishes;
-                }
+                } catch (e) { return defaultWishes; }
             }
 
-            function escapeHtml(str) {
-                const div = document.createElement('div');
-                div.textContent = String(str ?? '');
-                return div.innerHTML;
-            }
+            const escapeHtml = (str) => { const d = document.createElement('div'); d.textContent = String(str ?? ''); return d.innerHTML; };
 
             function renderWishes() {
                 const wishes = getWishes();
                 const listEl = document.getElementById('wishes-list');
                 document.getElementById('wish-count').textContent = wishes.length;
-                listEl.innerHTML = '';
-
-                wishes.forEach(wish => {
+                listEl.innerHTML = wishes.map(wish => {
                     const status = wish.status === 'Tidak Hadir' ? 'Tidak Hadir' : 'Hadir';
                     const guests = status === 'Hadir' ? ` (${escapeHtml(wish.guests || '1')})` : '';
                     const badgeClass = status === 'Hadir' ? 'bg-sage-100 text-sage-700' : 'bg-cream-200 text-sage-600';
-
-                    const item = document.createElement('div');
-                    item.className = 'bg-white rounded-xl p-4 border border-sage-100 shadow-sm';
-                    item.innerHTML = `
+                    return `<div class="bg-white rounded-xl p-4 border border-sage-100 shadow-sm">
                         <div class="flex items-center justify-between gap-2 mb-1.5">
                             <h4 class="text-sm font-semibold text-sage-800">${escapeHtml(wish.name)}</h4>
                             <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full ${badgeClass}">${status}${guests}</span>
                         </div>
                         <p class="text-xs text-sage-600 leading-relaxed">${escapeHtml(wish.message)}</p>
-                    `;
-                    listEl.appendChild(item);
-                });
+                    </div>`;
+                }).join('');
             }
             renderWishes();
 
             const form = document.getElementById('rsvp-form');
             const statusSelect = document.getElementById('rsvp-status');
             const guestsSelect = document.getElementById('rsvp-guests');
-
             statusSelect.addEventListener('change', () => {
                 const isAbsent = statusSelect.value === 'Tidak Hadir';
                 guestsSelect.disabled = isAbsent;
@@ -520,12 +537,7 @@
 
                 const wishes = getWishes();
                 wishes.unshift({ name, status, guests, message });
-
-                try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(wishes));
-                } catch (err) {
-                    console.warn('Gagal menyimpan ke localStorage', err);
-                }
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(wishes)); } catch (err) {}
 
                 renderWishes();
                 document.getElementById('rsvp-message').value = '';
@@ -541,43 +553,25 @@
                 setTimeout(() => successBox.classList.add('hidden'), 5000);
             });
 
-            // Animasi Kelopak Ringan
             const canvas = document.getElementById('petal-canvas');
             if (canvas) {
                 const ctx = canvas.getContext('2d');
                 let w = (canvas.width = window.innerWidth);
                 let h = (canvas.height = window.innerHeight);
-
                 const petals = Array.from({ length: 18 }, () => ({
-                    x: Math.random() * w,
-                    y: Math.random() * h,
-                    r: 2.5 + Math.random() * 3.5,
-                    vy: 0.6 + Math.random() * 0.9,
-                    vx: -0.3 + Math.random() * 0.6,
-                    rot: Math.random() * Math.PI * 2,
-                    vrot: (Math.random() - 0.5) * 0.03
+                    x: Math.random() * w, y: Math.random() * h, r: 2.5 + Math.random() * 3.5,
+                    vy: 0.6 + Math.random() * 0.9, vx: -0.3 + Math.random() * 0.6,
+                    rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.03
                 }));
-
-                window.addEventListener('resize', () => {
-                    w = canvas.width = window.innerWidth;
-                    h = canvas.height = window.innerHeight;
-                });
-
+                window.addEventListener('resize', () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; });
                 function draw() {
                     ctx.clearRect(0, 0, w, h);
                     petals.forEach(p => {
-                        p.y += p.vy;
-                        p.x += p.vx + Math.sin(p.y * 0.01) * 0.25;
-                        p.rot += p.vrot;
+                        p.y += p.vy; p.x += p.vx + Math.sin(p.y * 0.01) * 0.25; p.rot += p.vrot;
                         if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
-
-                        ctx.save();
-                        ctx.translate(p.x, p.y);
-                        ctx.rotate(p.rot);
+                        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
                         ctx.fillStyle = 'rgba(212, 183, 123, 0.55)';
-                        ctx.beginPath();
-                        ctx.ellipse(0, 0, p.r * 1.4, p.r * 0.7, 0, 0, Math.PI * 2);
-                        ctx.fill();
+                        ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.4, p.r * 0.7, 0, 0, Math.PI * 2); ctx.fill();
                         ctx.restore();
                     });
                     requestAnimationFrame(draw);
@@ -587,25 +581,16 @@
         });
 
         async function copyFromElement(elementId) {
-            const el = document.getElementById(elementId);
-            const text = (el ? el.textContent : '').trim();
+            const text = (document.getElementById(elementId)?.textContent || '').trim();
             if (!text) return;
-
             try {
-                if (navigator.clipboard && window.isSecureContext) {
-                    await navigator.clipboard.writeText(text);
-                } else {
-                    const tempInput = document.createElement('input');
-                    tempInput.value = text;
-                    document.body.appendChild(tempInput);
-                    tempInput.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(tempInput);
+                if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+                else {
+                    const inp = document.createElement('input'); inp.value = text; document.body.appendChild(inp);
+                    inp.select(); document.execCommand('copy'); document.body.removeChild(inp);
                 }
                 showToast(`Nomor ${text} berhasil disalin!`);
-            } catch (err) {
-                showToast('Gagal menyalin, silakan salin manual.');
-            }
+            } catch (err) { showToast('Gagal menyalin, silakan salin manual.'); }
         }
 
         let toastTimer;
@@ -614,9 +599,7 @@
             document.getElementById('toast-message').textContent = message;
             toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
-            }, 3000);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4'), 3000);
         }
     </script>
 </body>
