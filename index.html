@@ -5,21 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Undangan Pernikahan - Siti Adawiyah & Muhamad Yogi</title>
 
-    <!-- Open Graph (Pratinjau Link WhatsApp) -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="Undangan Pernikahan - Siti Adawiyah & Muhamad Yogi">
     <meta property="og:description" content="Minggu, 31 Januari 2027 • Kp. Caringin Lebak, Ds. Tunjung Teja, Kab. Serang, Banten">
     <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80">
 
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <script>
@@ -27,26 +21,9 @@
             theme: {
                 extend: {
                     colors: {
-                        sage: {
-                            50: '#F4F6F4',
-                            100: '#E5EBE6',
-                            200: '#CBD6CD',
-                            300: '#A5B8A8',
-                            500: '#6B826E',
-                            600: '#556B58',
-                            700: '#425444',
-                            800: '#354337',
-                        },
-                        cream: {
-                            50: '#FCFBF8',
-                            100: '#F7F3EA',
-                            200: '#EDE5D5',
-                        },
-                        gold: {
-                            400: '#D4B77B',
-                            500: '#C5A059',
-                            600: '#A8843F',
-                        }
+                        sage: { 50: '#F4F6F4', 100: '#E5EBE6', 200: '#CBD6CD', 300: '#A5B8A8', 500: '#6B826E', 600: '#556B58', 700: '#425444', 800: '#354337' },
+                        cream: { 50: '#FCFBF8', 100: '#F7F3EA', 200: '#EDE5D5' },
+                        gold: { 400: '#D4B77B', 500: '#C5A059', 600: '#A8843F' }
                     },
                     fontFamily: {
                         serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
@@ -58,19 +35,12 @@
     </script>
 
     <style>
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #F7F3EA;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #A5B8A8;
-            border-radius: 3px;
-        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #F7F3EA; }
+        ::-webkit-scrollbar-thumb { background: #A5B8A8; border-radius: 3px; }
 
         #cover-overlay {
-            transition: transform 1s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.8s ease;
+            transition: transform 0.9s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.7s ease;
         }
         #cover-overlay.opened {
             transform: translateY(-100%);
@@ -80,8 +50,8 @@
 
         .reveal {
             opacity: 0;
-            transform: translateY(24px);
-            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+            transform: translateY(20px);
+            transition: opacity 0.7s ease-out, transform 0.7s ease-out;
         }
         .reveal.active {
             opacity: 1;
@@ -92,9 +62,20 @@
             background-image: radial-gradient(#CBD6CD 1px, transparent 1px);
             background-size: 24px 24px;
         }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-gentle-float {
+            animation: gentleFloat 4s ease-in-out infinite;
+        }
     </style>
 </head>
 <body class="bg-cream-50 text-sage-800 font-sans antialiased overflow-x-hidden selection:bg-sage-200 selection:text-sage-800">
+
+    <!-- Canvas Animasi Kelopak Halus -->
+    <canvas id="petal-canvas" class="fixed inset-0 z-30 pointer-events-none opacity-65"></canvas>
 
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] bg-sage-800 text-cream-50 px-5 py-3 rounded-full shadow-xl flex items-center gap-2.5 text-sm font-medium opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
@@ -102,22 +83,29 @@
         <span id="toast-message">Berhasil disalin!</span>
     </div>
 
+    <!-- Tombol Musik Melayang -->
+    <button id="music-toggle" type="button" aria-label="Putar atau jeda musik"
+        class="fixed bottom-5 right-5 z-40 w-12 h-12 rounded-full bg-sage-800/95 text-gold-400 border border-gold-400/50 shadow-xl flex items-center justify-center backdrop-blur-sm transition-transform active:scale-95">
+        <i id="music-icon" class="fa-solid fa-music text-sm"></i>
+    </button>
+    <audio id="bg-music" src="./musik.mp3" loop preload="metadata"></audio>
+
     <!-- 1. SAMPUL DEPAN (COVER / HERO) -->
     <section id="cover-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-sage-800 text-cream-50 overflow-hidden">
         <div class="absolute inset-0 bg-cover bg-center opacity-30 scale-105" style="background-image: url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=80');"></div>
         <div class="absolute inset-0 bg-gradient-to-b from-sage-800/70 via-sage-800/60 to-sage-800/90"></div>
 
-        <div class="relative z-10 w-[90%] max-w-md mx-auto text-center border border-gold-400/40 rounded-2xl p-8 sm:p-10 backdrop-blur-sm bg-sage-800/30 shadow-2xl">
-            <p class="text-xs tracking-[0.3em] uppercase text-gold-400 mb-4 font-medium">The Wedding of</p>
+        <div class="relative z-10 w-[90%] max-w-md mx-auto text-center border border-gold-400/40 rounded-2xl p-8 sm:p-10 backdrop-blur-sm bg-sage-800/35 shadow-2xl animate-gentle-float">
+            <p class="text-xs tracking-[0.3em] uppercase text-gold-400 mb-3 font-medium">The Wedding of</p>
             <h1 class="font-serif text-5xl sm:text-6xl font-semibold tracking-wide text-cream-50 mb-2">
                 Adawiyah <span class="text-gold-400 italic font-normal">&amp;</span> Yogi
             </h1>
             <div class="w-16 h-[1px] bg-gold-400/60 mx-auto my-5"></div>
-            <p class="text-sm text-cream-100/90 mb-8 tracking-wide">Minggu, 31 Januari 2027</p>
+            <p class="text-sm text-cream-100/90 mb-7 tracking-wide">Minggu, 31 Januari 2027</p>
 
             <div class="mb-8">
                 <p class="text-xs text-cream-200/80 mb-1">Kepada Yth. Bapak/Ibu/Saudara/i</p>
-                <p id="guest-name-display" class="font-serif text-xl font-medium text-gold-400">Tamu Undangan</p>
+                <p id="guest-name-display" class="font-serif text-2xl font-medium text-gold-400">Tamu Undangan</p>
             </div>
 
             <button id="btn-open-invitation" type="button" class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-gold-500 hover:bg-gold-600 text-white text-sm font-medium tracking-wide shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95">
@@ -134,10 +122,10 @@
         <header class="relative text-center px-6 pt-16 pb-14 bg-gradient-to-b from-sage-50 to-cream-50 floral-bg">
             <div class="reveal active">
                 <p class="text-[11px] tracking-[0.25em] uppercase text-sage-600 font-semibold mb-3">Bismillahirrahmanirrahim</p>
-                <h2 class="font-serif text-4xl font-semibold text-sage-800 mb-3">Adawiyah &amp; Yogi</h2>
+                <h2 class="font-serif text-4xl font-semibold text-sage-800 mb-2">Adawiyah &amp; Yogi</h2>
                 <p class="text-xs text-gold-600 font-medium tracking-widest uppercase mb-6">Minggu, 31 Januari 2027</p>
 
-                <div class="max-w-sm mx-auto bg-white/80 backdrop-blur-sm border border-sage-100 rounded-2xl p-5 shadow-sm">
+                <div class="max-w-sm mx-auto bg-white/85 backdrop-blur-sm border border-sage-100 rounded-2xl p-5 shadow-sm">
                     <p class="font-serif italic text-base text-sage-700 leading-relaxed mb-2">
                         "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya..."
                     </p>
@@ -258,7 +246,7 @@
                 <div class="text-center mb-8">
                     <p class="text-xs uppercase tracking-[0.2em] text-gold-600 font-semibold mb-1">Konfirmasi Kehadiran</p>
                     <h2 class="font-serif text-3xl font-semibold text-sage-800 mb-2">RSVP &amp; Doa Restu</h2>
-                    <p class="text-xs text-sage-600">Catatan: Pada versi uji coba ini, ucapan tersimpan di browser perangkat masing-masing.</p>
+                    <p class="text-xs text-sage-600">Versi uji coba: ucapan tersimpan di browser perangkat masing-masing.</p>
                 </div>
 
                 <form id="rsvp-form" class="bg-white rounded-2xl p-6 shadow-sm border border-sage-100 space-y-4">
@@ -353,9 +341,21 @@
     </main>
 
     <script>
+        function decodeGuestParam(raw) {
+            let value = (raw || '').replace(/\+/g, ' ');
+            for (let i = 0; i < 2; i++) {
+                try {
+                    const decoded = decodeURIComponent(value);
+                    if (decoded === value) break;
+                    value = decoded;
+                } catch (e) { break; }
+            }
+            return value.trim();
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
-            const guestName = (urlParams.get('to') || '').trim();
+            const guestName = decodeGuestParam(urlParams.get('to'));
             const nameInput = document.getElementById('rsvp-name');
 
             if (guestName) {
@@ -365,29 +365,73 @@
 
             const cover = document.getElementById('cover-overlay');
             const btnOpen = document.getElementById('btn-open-invitation');
-            document.body.style.overflow = 'hidden';
+            const bgMusic = document.getElementById('bg-music');
+            const musicBtn = document.getElementById('music-toggle');
+            const musicIcon = document.getElementById('music-icon');
+            let isPlaying = false;
 
-            btnOpen.addEventListener('click', () => {
-                cover.classList.add('opened');
-                document.body.style.overflow = '';
-                initScrollReveal();
+            function syncMusicUI() {
+                musicIcon.className = isPlaying
+                    ? 'fa-solid fa-pause text-sm animate-pulse'
+                    : 'fa-solid fa-music text-sm';
+            }
+
+            async function playMusic() {
+                try {
+                    await bgMusic.play();
+                    isPlaying = true;
+                } catch (e) {
+                    isPlaying = false;
+                }
+                syncMusicUI();
+            }
+
+            musicBtn.addEventListener('click', () => {
+                if (isPlaying) {
+                    bgMusic.pause();
+                    isPlaying = false;
+                    syncMusicUI();
+                } else {
+                    playMusic();
+                }
             });
 
             function initScrollReveal() {
                 const reveals = document.querySelectorAll('.reveal');
                 const observer = new IntersectionObserver((entries) => {
                     entries.forEach(entry => {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add('active');
-                        }
+                        if (entry.isIntersecting) entry.target.classList.add('active');
                     });
                 }, { threshold: 0.12 });
-
                 reveals.forEach(el => observer.observe(el));
             }
 
-            const weddingDate = new Date('2027-01-31T08:00:00+07:00').getTime();
+            function openInvitation() {
+                cover.classList.add('opened');
+                document.body.style.overflow = '';
+                initScrollReveal();
+            }
 
+            if (window.location.hash === '#open') {
+                openInvitation();
+                // Browser tetap mensyaratkan gestur pengguna untuk memulai audio
+                const unlockAudioOnce = () => {
+                    if (!isPlaying) playMusic();
+                    document.removeEventListener('pointerdown', unlockAudioOnce);
+                };
+                document.addEventListener('pointerdown', unlockAudioOnce, { passive: true });
+            } else {
+                document.body.style.overflow = 'hidden';
+            }
+
+            btnOpen.addEventListener('click', () => {
+                history.replaceState(null, '', window.location.pathname + window.location.search + '#open');
+                openInvitation();
+                playMusic();
+            });
+
+            // Hitung Mundur
+            const weddingDate = new Date('2027-01-31T08:00:00+07:00').getTime();
             function updateCountdown() {
                 const distance = weddingDate - Date.now();
                 if (distance <= 0) {
@@ -397,16 +441,15 @@
                     document.getElementById('countdown-status').classList.remove('hidden');
                     return;
                 }
-
                 document.getElementById('days').textContent = String(Math.floor(distance / 86400000)).padStart(2, '0');
                 document.getElementById('hours').textContent = String(Math.floor((distance % 86400000) / 3600000)).padStart(2, '0');
                 document.getElementById('minutes').textContent = String(Math.floor((distance % 3600000) / 60000)).padStart(2, '0');
                 document.getElementById('seconds').textContent = String(Math.floor((distance % 60000) / 1000)).padStart(2, '0');
             }
-
             updateCountdown();
             setInterval(updateCountdown, 1000);
 
+            // RSVP & Ucapan (localStorage)
             const STORAGE_KEY = 'wedding_wishes_adawiyah_yogi';
             const defaultWishes = [
                 {
@@ -442,9 +485,7 @@
                 wishes.forEach(wish => {
                     const status = wish.status === 'Tidak Hadir' ? 'Tidak Hadir' : 'Hadir';
                     const guests = status === 'Hadir' ? ` (${escapeHtml(wish.guests || '1')})` : '';
-                    const badgeClass = status === 'Hadir'
-                        ? 'bg-sage-100 text-sage-700'
-                        : 'bg-cream-200 text-sage-600';
+                    const badgeClass = status === 'Hadir' ? 'bg-sage-100 text-sage-700' : 'bg-cream-200 text-sage-600';
 
                     const item = document.createElement('div');
                     item.className = 'bg-white rounded-xl p-4 border border-sage-100 shadow-sm';
@@ -458,7 +499,6 @@
                     listEl.appendChild(item);
                 });
             }
-
             renderWishes();
 
             const form = document.getElementById('rsvp-form');
@@ -499,9 +539,52 @@
                 const successBox = document.getElementById('rsvp-success');
                 successBox.classList.remove('hidden');
                 showToast('Konfirmasi kehadiran berhasil dikirim!');
-
                 setTimeout(() => successBox.classList.add('hidden'), 5000);
             });
+
+            // Animasi Kelopak Ringan
+            const canvas = document.getElementById('petal-canvas');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                let w = (canvas.width = window.innerWidth);
+                let h = (canvas.height = window.innerHeight);
+
+                const petals = Array.from({ length: 18 }, () => ({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: 2.5 + Math.random() * 3.5,
+                    vy: 0.6 + Math.random() * 0.9,
+                    vx: -0.3 + Math.random() * 0.6,
+                    rot: Math.random() * Math.PI * 2,
+                    vrot: (Math.random() - 0.5) * 0.03
+                }));
+
+                window.addEventListener('resize', () => {
+                    w = canvas.width = window.innerWidth;
+                    h = canvas.height = window.innerHeight;
+                });
+
+                function draw() {
+                    ctx.clearRect(0, 0, w, h);
+                    petals.forEach(p => {
+                        p.y += p.vy;
+                        p.x += p.vx + Math.sin(p.y * 0.01) * 0.25;
+                        p.rot += p.vrot;
+                        if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
+
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rot);
+                        ctx.fillStyle = 'rgba(212, 183, 123, 0.55)';
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, p.r * 1.4, p.r * 0.7, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    });
+                    requestAnimationFrame(draw);
+                }
+                draw();
+            }
         });
 
         async function copyFromElement(elementId) {
